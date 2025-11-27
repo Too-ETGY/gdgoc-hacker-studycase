@@ -1,0 +1,32 @@
+# ========================
+# Node / Bun backend
+# ========================
+backend/node_modules/
+backend/.DS_Store
+backend/.env
+# Keep bun.lock and package.json in repo
+# backend/bun.lock
+
+# ========================
+# Frontend
+# ========================
+frontend/node_modules/
+frontend/.DS_Store
+frontend/.env
+
+# ========================
+# Python / gemini
+# ========================
+gemini/__pycache__/
+gemini/*.pyc
+gemini/.DS_Store
+gemini/venv/
+gemini/__pypackages__/  # if using pipx/poetry
+gemini/.env
+
+# ========================
+# General / OS files
+# ========================
+.DS_Store
+*.log
+*.swp

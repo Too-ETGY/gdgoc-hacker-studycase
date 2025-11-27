@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu Catalog</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@2.0.3"></script>
+    
+    <style>
+        .top-bar {
+            background: #23856D;
+            color: white;
+            font-size: 14px;
+        }
+        .navbar-brand {
+            font-size: 24px;
+            font-weight: bold;
+            color: #252B42 !important;
+        }
+        .btn-emerald {
+            background: #23856D;
+            color: white;
+            border: none;
+        }
+        .btn-emerald:hover {
+            background: #1e6f5c;
+            color: white;
+        }
+        .text-emerald {
+            color: #23856D !important;
+        }
+        .menu-card {
+            transition: all 0.3s;
+            position: relative;
+        }
+        .menu-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .menu-card img {
+            height: 250px;
+            object-fit: cover;
+        }
+        .delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 10;
+        }
+        .search-section {
+            background: linear-gradient(135deg, #23856D 0%, #1e6f5c 100%);
+            color: white;
+            padding: 3rem 0;
+            margin-bottom: 2rem;
+        }
+        .form-switch {
+            padding-left: 2.5rem;
+        }
+        .badge-category {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(35, 133, 109, 0.9);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+        }
+        .price-tag {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #23856D;
+        }
+        .calories-badge {
+            background: #FFA500;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Bar -->
+    <div class="top-bar py-2 d-none d-lg-block">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-4">
+                    <span class="me-3"><i class="bi bi-telephone"></i> (225) 555-0118</span>
+                    <span><i class="bi bi-envelope"></i> michelle.rivera@example.com</span>
+                </div>
+                <div class="col-md-4 text-center">
+                    <span>Welcome to Menu Catalog System</span>
+                </div>
+                <div class="col-md-4 text-end">
+                    <span class="me-2">Follow Us :</span>
+                    <i class="bi bi-instagram me-2"></i>
+                    <i class="bi bi-youtube me-2"></i>
+                    <i class="bi bi-facebook me-2"></i>
+                    <i class="bi bi-twitter"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#"><i class="bi bi-cup-hot-fill"></i> Menu Catalog</a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item"><a class="nav-link active" href="#home">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#menu-list">Menu</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#create">Add Menu</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#categories">Categories</a></li>
+                </ul>
+                
+                <div class="d-flex align-items-center gap-3">
+                    <span class="text-emerald fw-medium" id="menu-count">Loading...</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileMenu">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title">Menu Catalog</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body">
+            <nav class="nav flex-column">
+                <a class="nav-link text-dark" href="#home">Home</a>
+                <a class="nav-link text-dark" href="#menu-list">Menu</a>
+                <a class="nav-link text-dark" href="#create">Add Menu</a>
+                <a class="nav-link text-dark" href="#categories">Categories</a>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Search Section -->
+    <div class="search-section" id="home">
+        <div class="container">
+            <h2 class="text-center mb-4">Find Your Perfect Menu</h2>
+            
+            <!-- Search Mode Toggle -->
+            <div class="d-flex justify-content-center mb-4">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="searchModeToggle" onchange="toggleSearchMode()">
+                    <label class="form-check-label" for="searchModeToggle">
+                        <span id="searchModeLabel">Manual Search</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Smart Search (AI) -->
+            <div id="smartSearch" style="display: none;">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <div class="input-group input-group-lg">
+                            <input type="text" class="form-control" id="smartSearchInput" 
+                                   placeholder="Try: 'a snack that costs no more than 20000 Rupiah' or 'healthy meal under 500 calories'">
+                            <button class="btn btn-light" type="button" onclick="performSmartSearch()">
+                                <i class="bi bi-stars"></i> AI Search
+                            </button>
+                        </div>
+                        <small class="text-white-50 d-block mt-2">Powered by AI - Describe what you want in natural language</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manual Search -->
+            <div id="manualSearch">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <input type="text" class="form-control" id="searchQuery" placeholder="Search menu name...">
+                    </div>
+                    <div class="col-md-4">
+                        <select class="form-select" id="categoryFilter">
+                            <option value="">All Categories</option>
+                            <option value="drinks">Drinks</option>
+                            <option value="heavy meal">Heavy Meal</option>
+                            <option value="heavy food">Heavy Food</option>
+                            <option value="snacks">Snacks</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <select class="form-select" id="sortFilter">
+                            <option value="">Default Sort</option>
+                            <option value="price_asc">Price: Low to High</option>
+                            <option value="price_desc">Price: High to Low</option>
+                            <option value="calories_asc">Calories: Low to High</option>
+                            <option value="calories_desc">Calories: High to Low</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="number" class="form-control" id="minPrice" placeholder="Min Price">
+                    </div>
+                    <div class="col-md-3">
+                        <input type="number" class="form-control" id="maxPrice" placeholder="Max Price">
+                    </div>
+                    <div class="col-md-3">
+                        <input type="number" class="form-control" id="maxCalories" placeholder="Max Calories">
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-light w-100" onclick="performManualSearch()">
+                            <i class="bi bi-search"></i> Search
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Menu Form -->
+    <div class="container my-5" id="create">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow">
+                    <div class="card-header bg-emerald text-white">
+                        <h4 class="mb-0"><i class="bi bi-plus-circle"></i> Add New Menu</h4>
+                    </div>
+                    <div class="card-body">
+                        <form id="createMenuForm" onsubmit="createMenu(event)">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Menu Name *</label>
+                                    <input type="text" class="form-control" name="name" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Category *</label>
+                                    <select class="form-select" name="category" required>
+                                        <option value="">Select Category</option>
+                                        <option value="drinks">Drinks</option>
+                                        <option value="heavy meal">Heavy Meal</option>
+                                        <option value="heavy food">Heavy Food</option>
+                                        <option value="snacks">Snacks</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Price (Rp) *</label>
+                                    <input type="number" class="form-control" name="price" step="0.01" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Calories *</label>
+                                    <input type="number" class="form-control" name="calories" required>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Ingredients (comma separated)</label>
+                                    <input type="text" class="form-control" name="ingredients" placeholder="rice, chicken, spices">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Description</label>
+                                    <textarea class="form-control" name="description" rows="3"></textarea>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-emerald">
+                                        <i class="bi bi-check-circle"></i> Create Menu
+                                    </button>
+                                    <button type="reset" class="btn btn-secondary">
+                                        <i class="bi bi-x-circle"></i> Reset
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Menu List -->
+    <div class="container my-5" id="menu-list">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3><i class="bi bi-list-ul"></i> Menu List</h3>
+            <button class="btn btn-emerald btn-sm" onclick="loadMenuList()">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+            </button>
+        </div>
+        
+        <div id="menuGrid" class="row g-4">
+            <div class="col-12 text-center py-5">
+                <div class="spinner-border text-emerald" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center" id="pagination"></ul>
+        </nav>
+    </div>
+
+    <!-- Detail Modal -->
+    <div class="modal fade" id="detailModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-emerald text-white">
+                    <h5 class="modal-title"><i class="bi bi-info-circle"></i> Menu Details</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="detailContent">
+                    <div class="text-center py-5">
+                        <div class="spinner-border text-emerald"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div class="modal fade" id="editModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-warning">
+                    <h5 class="modal-title"><i class="bi bi-pencil-square"></i> Edit Menu</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editMenuForm" onsubmit="updateMenu(event)">
+                        <input type="hidden" name="id" id="editId">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Menu Name *</label>
+                                <input type="text" class="form-control" name="name" id="editName" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Category *</label>
+                                <select class="form-select" name="category" id="editCategory" required>
+                                    <option value="drinks">Drinks</option>
+                                    <option value="heavy meal">Heavy Meal</option>
+                                    <option value="heavy food">Heavy Food</option>
+                                    <option value="snacks">Snacks</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Price (Rp) *</label>
+                                <input type="number" class="form-control" name="price" id="editPrice" step="0.01" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Calories *</label>
+                                <input type="number" class="form-control" name="calories" id="editCalories" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Ingredients</label>
+                                <input type="text" class="form-control" name="ingredients" id="editIngredients">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Description</label>
+                                <textarea class="form-control" name="description" id="editDescription" rows="3"></textarea>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-warning">
+                                    <i class="bi bi-save"></i> Update Menu
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        const BASE_URL = 'http://localhost:3000';
+        let currentPage = 1;
+        let currentFilters = {};
+
+        // Toggle Search Mode
+        function toggleSearchMode() {
+            const isChecked = document.getElementById('searchModeToggle').checked;
+            document.getElementById('smartSearch').style.display = isChecked ? 'block' : 'none';
+            document.getElementById('manualSearch').style.display = isChecked ? 'none' : 'block';
+            document.getElementById('searchModeLabel').textContent = isChecked ? 'Smart Search (AI)' : 'Manual Search';
+        }
+
+        // Smart Search
+        async function performSmartSearch() {
+            const text = document.getElementById('smartSearchInput').value;
+            if (!text.trim()) {
+                alert('Please enter a search query');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${BASE_URL}/menu/smart-search?text=${encodeURIComponent(text)}`);
+                const data = await response.json();
+                displayMenuItems(data.data || []);
+            } catch (error) {
+                console.error('Smart search error:', error);
+                alert('Smart search failed. Please try again.');
+            }
+        }
+
+        // Manual Search
+        function performManualSearch() {
+            currentFilters = {
+                q: document.getElementById('searchQuery').value,
+                category: document.getElementById('categoryFilter').value,
+                sort: document.getElementById('sortFilter').value,
+                min_price: document.getElementById('minPrice').value,
+                max_price: document.getElementById('maxPrice').value,
+                max_cal: document.getElementById('maxCalories').value,
+            };
+            currentPage = 1;
+            loadMenuList();
+        }
+
+        // Load Menu List
+        async function loadMenuList(page = 1) {
+            currentPage = page;
+            document.getElementById('menuGrid').innerHTML = `
+                <div class="col-12 text-center py-5">
+                    <div class="spinner-border text-emerald"></div>
+                </div>
+            `;
+
+            try {
+                const params = new URLSearchParams({
+                    page: currentPage,
+                    per_page: 10,
+                    ...currentFilters
+                });
+
+                const response = await fetch(`${BASE_URL}/menu?${params}`);
+                const data = await response.json();
+                
+                displayMenuItems(data.data || []);
+                updatePagination(data.pagination);
+                updateMenuCount(data.pagination?.total || data.data.length);
+            } catch (error) {
+                console.error('Error loading menu:', error);
+                document.getElementById('menuGrid').innerHTML = `
+                    <div class="col-12 text-center py-5">
+                        <p class="text-danger">Failed to load menu. Please try again.</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Display Menu Items
+        function displayMenuItems(items) {
+            if (!items || items.length === 0) {
+                document.getElementById('menuGrid').innerHTML = `
+                    <div class="col-12 text-center py-5">
+                        <i class="bi bi-inbox fs-1 text-muted"></i>
+                        <p class="text-muted">No menu items found</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const html = items.map(item => `
+                <div class="col-sm-6 col-md-4 col-lg-3">
+                    <div class="card menu-card border-0 shadow-sm h-100">
+                        <button class="btn btn-danger btn-sm delete-btn" onclick="deleteMenu(${item.id}, event)">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                        <span class="badge-category">${item.category}</span>
+                        <img src="https://source.unsplash.com/400x300/?${encodeURIComponent(item.name)},food" 
+                             class="card-img-top" alt="${item.name}" 
+                             onerror="this.src='https://via.placeholder.com/400x300?text=No+Image'">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">${item.name}</h5>
+                            <p class="card-text text-muted small flex-grow-1">
+                                ${item.description || 'No description available'}
+                            </p>
+                            <div class="mb-2">
+                                <span class="calories-badge">
+                                    <i class="bi bi-fire"></i> ${item.calories} cal
+                                </span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="price-tag">Rp ${item.price.toLocaleString()}</span>
+                                <button class="btn btn-emerald btn-sm" onclick="viewDetail(${item.id})">
+                                    <i class="bi bi-eye"></i> Detail
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('menuGrid').innerHTML = html;
+        }
+
+        // Update Pagination
+        function updatePagination(pagination) {
+            if (!pagination) return;
+
+            const paginationEl = document.getElementById('pagination');
+            let html = '';
+
+            for (let i = 1; i <= pagination.total_pages; i++) {
+                html += `
+                    <li class="page-item ${i === currentPage ? 'active' : ''}">
+                        <a class="page-link" href="#" onclick="loadMenuList(${i}); return false;">${i}</a>
+                    </li>
+                `;
+            }
+
+            paginationEl.innerHTML = html;
+        }
+
+        // Update Menu Count
+        function updateMenuCount(count) {
+            document.getElementById('menu-count').textContent = `${count} Menu Items`;
+        }
+
+        // View Detail
+        async function viewDetail(id) {
+            const modal = new bootstrap.Modal(document.getElementById('detailModal'));
+            modal.show();
+
+            document.getElementById('detailContent').innerHTML = `
+                <div class="text-center py-5">
+                    <div class="spinner-border text-emerald"></div>
+                </div>
+            `;
+
+            try {
+                const response = await fetch(`${BASE_URL}/menu/${id}`);
+                const result = await response.json();
+                const item = result.data;
+
+                document.getElementById('detailContent').innerHTML = `
+                    <div class="row">
+                        <div class="col-md-5">
+                            <img src="https://source.unsplash.com/600x600/?${encodeURIComponent(item.name)},food" 
+                                 class="img-fluid rounded" alt="${item.name}"
+                                 onerror="this.src='https://via.placeholder.com/600x600?text=No+Image'">
+                        </div>
+                        <div class="col-md-7">
+                            <h3>${item.name}</h3>
+                            <p class="text-muted mb-3">${item.description || 'No description'}</p>
+                            <table class="table">
+                                <tr><th>Category:</th><td><span class="badge bg-success">${item.category}</span></td></tr>
+                                <tr><th>Price:</th><td class="price-tag">Rp ${item.price.toLocaleString()}</td></tr>
+                                <tr><th>Calories:</th><td><span class="calories-badge">${item.calories} cal</span></td></tr>
+                                <tr><th>Ingredients:</th><td>${Array.isArray(item.ingredients) ? item.ingredients.join(', ') : item.ingredients}</td></tr>
+                            </table>
+                            <button class="btn btn-warning" onclick="openEditModal(${item.id})">
+                                <i class="bi bi-pencil"></i> Edit Menu
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error loading detail:', error);
+                document.getElementById('detailContent').innerHTML = `
+                    <p class="text-danger">Failed to load details</p>
+                `;
+            }
+        }
+
+        // Open Edit Modal
+        async function openEditModal(id) {
+            // Close detail modal
+            bootstrap.Modal.getInstance(document.getElementById('detailModal')).hide();
+
+            const modal = new bootstrap.Modal(document.getElementById('editModal'));
+            modal.show();
+
+            try {
+                const response = await fetch(`${BASE_URL}/menu/${id}`);
+                const result = await response.json();
+                const item = result.data;
+
+                document.getElementById('editId').value = item.id;
+                document.getElementById('editName').value = item.name;
+                document.getElementById('editCategory').value = item.category;
+                document.getElementById('editPrice').value = item.price;
+                document.getElementById('editCalories').value = item.calories;
+                document.getElementById('editIngredients').value = Array.isArray(item.ingredients) ? item.ingredients.join(', ') : item.ingredients;
+                document.getElementById('editDescription').value = item.description || '';
+            } catch (error) {
+                console.error('Error loading for edit:', error);
+                alert('Failed to load menu data');
+            }
+        }
+
+        // Create Menu
+        async function createMenu(event) {
+            event.preventDefault();
+            const form = event.target;
+            const formData = new FormData(form);
+            
+            const data = {
+                name: formData.get('name'),
+                category: formData.get('category'),
+                price: parseFloat(formData.get('price')),
+                calories: parseInt(formData.get('calories')),
+                ingredients: formData.get('ingredients').split(',').map(i => i.trim()),
+                description: formData.get('description')
+            };
+
+            try {
+                const response = await fetch(`${BASE_URL}/menu`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    alert('Menu created successfully!');
+                    form.reset();
+                    loadMenuList();
+                } else {
+                    alert('Failed to create menu');
+                }
+            } catch (error) {
+                console.error('Error creating menu:', error);
+                alert('Failed to create menu');
+            }
+        }
+
+        // Update Menu
+        async function updateMenu(event) {
+            event.preventDefault();
+            const form = event.target;
+            const formData = new FormData(form);
+            const id = formData.get('id');
+            
+            const data = {
+                name: formData.get('name'),
+                category: formData.get('category'),
+                price: parseFloat(formData.get('price')),
+                calories: parseInt(formData.get('calories')),
+                ingredients: formData.get('ingredients').split(',').map(i => i.trim()),
+                description: formData.get('description')
+            };
+
+            try {
+                const response = await fetch(`${BASE_URL}/menu/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    alert('Menu updated successfully!');
+                    bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+                    loadMenuList();
+                } else {
+                    alert('Failed to update menu');
+                }
+            } catch (error) {
+                console.error('Error updating menu:', error);
+                alert('Failed to update menu');
+            }
+        }
+
+        // Delete Menu
+        async function deleteMenu(id, event) {
+            event.stopPropagation();
+            
+            if (!confirm('Are you sure you want to delete this menu?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${BASE_URL}/menu/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    alert('Menu deleted successfully!');
+                    loadMenuList();
+                } else {
+                    alert('Failed to delete menu');
+                }
+            } catch (error) {
+                console.error('Error deleting menu:', error);
+                alert('Failed to delete menu');
+            }
+        }
+
+        // Load on page load
+        window.addEventListener('load', () => {
+            loadMenuList();
+        });
+    </script>
+</body>
+</html>
